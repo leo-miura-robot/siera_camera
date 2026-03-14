@@ -1,0 +1,178 @@
+# =============================================================================
+# カメラせどりアシスタント 設定ファイル
+# =============================================================================
+
+# --- 対象カメラ定義 ---
+cameras:
+  canon:
+    name: "Canon"
+    dslr:
+      ebay_keywords:
+        - "Canon EOS DSLR camera body Japan"
+        - "Canon EOS 5D body Japan"
+        - "Canon EOS 6D body Japan"
+        - "Canon EOS 7D body Japan"
+        - "Canon EOS 80D body Japan"
+        - "Canon EOS 90D body Japan"
+      mercari_keywords:
+        - "Canon 一眼レフ ボディ"
+        - "Canon EOS 5D"
+        - "Canon EOS 6D"
+        - "Canon EOS 7D"
+        - "Canon EOS 80D"
+        - "Canon EOS 90D"
+      yahoo_keywords:
+        - "Canon 一眼レフ ボディ"
+        - "Canon EOS 5D"
+        - "Canon EOS 6D"
+        - "Canon EOS 7D"
+    mirrorless:
+      ebay_keywords:
+        - "Canon EOS R mirrorless camera body Japan"
+        - "Canon EOS R5 body Japan"
+        - "Canon EOS R6 body Japan"
+        - "Canon EOS RP body Japan"
+        - "Canon EOS M50 body Japan"
+      mercari_keywords:
+        - "Canon ミラーレス ボディ"
+        - "Canon EOS R"
+        - "Canon EOS R5"
+        - "Canon EOS R6"
+        - "Canon EOS RP"
+      yahoo_keywords:
+        - "Canon ミラーレス ボディ"
+        - "Canon EOS R"
+        - "Canon EOS R5"
+        - "Canon EOS R6"
+
+  nikon:
+    name: "Nikon"
+    dslr:
+      ebay_keywords:
+        - "Nikon DSLR camera body Japan"
+        - "Nikon D850 body Japan"
+        - "Nikon D750 body Japan"
+        - "Nikon D500 body Japan"
+        - "Nikon D7500 body Japan"
+      mercari_keywords:
+        - "Nikon 一眼レフ ボディ"
+        - "Nikon D850"
+        - "Nikon D750"
+        - "Nikon D500"
+      yahoo_keywords:
+        - "Nikon 一眼レフ ボディ"
+        - "Nikon D850"
+        - "Nikon D750"
+    mirrorless:
+      ebay_keywords:
+        - "Nikon Z mirrorless camera body Japan"
+        - "Nikon Z5 body Japan"
+        - "Nikon Z6 body Japan"
+        - "Nikon Z7 body Japan"
+        - "Nikon Z50 body Japan"
+      mercari_keywords:
+        - "Nikon ミラーレス ボディ"
+        - "Nikon Z5"
+        - "Nikon Z6"
+        - "Nikon Z7"
+      yahoo_keywords:
+        - "Nikon ミラーレス ボディ"
+        - "Nikon Z5"
+        - "Nikon Z6"
+        - "Nikon Z7"
+
+  sony:
+    name: "Sony"
+    dslr:
+      ebay_keywords:
+        - "Sony Alpha A-mount DSLR camera body Japan"
+        - "Sony A99 body Japan"
+        - "Sony A77 body Japan"
+        - "Sony A68 body Japan"
+      mercari_keywords:
+        - "SONY 一眼レフ ボディ"
+        - "SONY α99"
+        - "SONY α77"
+      yahoo_keywords:
+        - "SONY 一眼レフ ボディ"
+        - "SONY α99"
+        - "SONY α77"
+    mirrorless:
+      ebay_keywords:
+        - "Sony Alpha mirrorless camera body Japan"
+        - "Sony A7III body Japan"
+        - "Sony A7IV body Japan"
+        - "Sony A7C body Japan"
+        - "Sony A6400 body Japan"
+        - "Sony A6600 body Japan"
+      mercari_keywords:
+        - "SONY ミラーレス ボディ"
+        - "SONY α7III"
+        - "SONY α7IV"
+        - "SONY α7C"
+        - "SONY α6400"
+      yahoo_keywords:
+        - "SONY ミラーレス ボディ"
+        - "SONY α7III"
+        - "SONY α7IV"
+        - "SONY α7C"
+
+  fujifilm:
+    name: "Fujifilm"
+    dslr:
+      ebay_keywords:
+        - "Fujifilm FinePix S DSLR camera body Japan"
+      mercari_keywords:
+        - "FUJIFILM 一眼レフ ボディ"
+      yahoo_keywords:
+        - "FUJIFILM 一眼レフ ボディ"
+    mirrorless:
+      ebay_keywords:
+        - "Fujifilm X mirrorless camera body Japan"
+        - "Fujifilm X-T5 body Japan"
+        - "Fujifilm X-T4 body Japan"
+        - "Fujifilm X-T3 body Japan"
+        - "Fujifilm X-S10 body Japan"
+        - "Fujifilm X-H2 body Japan"
+      mercari_keywords:
+        - "FUJIFILM ミラーレス ボディ"
+        - "FUJIFILM X-T5"
+        - "FUJIFILM X-T4"
+        - "FUJIFILM X-T3"
+        - "FUJIFILM X-S10"
+      yahoo_keywords:
+        - "FUJIFILM ミラーレス ボディ"
+        - "FUJIFILM X-T5"
+        - "FUJIFILM X-T4"
+        - "FUJIFILM X-T3"
+
+# --- スキャン設定 ---
+scan:
+  # スキャン間隔（分）
+  interval_minutes: 60
+  # eBay相場更新間隔（時間）
+  ebay_update_interval_hours: 24
+  # リクエスト間の待機時間（秒） - サーバー負荷防止
+  request_delay_seconds: 3
+
+# --- お買い得判定設定 ---
+deal:
+  # eBay相場に対する閾値（この割合以下で通知） 例: 0.6 = 60%
+  threshold_ratio: 0.60
+  # eBay手数料率
+  ebay_fee_rate: 0.13
+  # 想定国際送料（円）
+  estimated_shipping_jpy: 3000
+  # USD→JPY 為替レート（定期的に手動更新）
+  usd_to_jpy: 150
+
+# --- 通知設定 ---
+notification:
+  # デスクトップ通知 (Linux notify-send)
+  desktop: true
+  # コンソール出力
+  console: true
+  # Discord Webhook URL（空欄なら無効）
+  discord_webhook_url: ""
+  # ログファイルに保存
+  log_to_file: true

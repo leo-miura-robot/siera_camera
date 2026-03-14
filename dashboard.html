@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📷 カメラせどりダッシュボード</title>
+    <meta name="description" content="eBay/メルカリ/ヤフオク カメラ相場比較ダッシュボード">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a1a;
+            --bg-secondary: #12122a;
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --text-primary: #e8e8f0;
+            --text-secondary: #8888aa;
+            --text-dim: #555577;
+            --accent-cyan: #00d4ff;
+            --accent-magenta: #ff3daa;
+            --accent-green: #00e676;
+            --accent-orange: #ff6b35;
+            --accent-red: #ff1744;
+            --accent-yellow: #ffd600;
+            --shadow-glow: 0 0 30px rgba(0, 212, 255, 0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', 'Noto Sans JP', sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; }
+        body::before {
+            content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(ellipse at 20% 20%, rgba(0,212,255,0.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 80%, rgba(255,61,170,0.06) 0%, transparent 50%);
+            z-index: 0; pointer-events: none;
+        }
+        .container { max-width: 1500px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+        .header { text-align: center; margin-bottom: 28px; padding: 24px; background: var(--bg-glass); backdrop-filter: blur(20px); border: 1px solid var(--border-glass); border-radius: 20px; }
+        .header h1 { font-size: 1.8rem; font-weight: 700; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .header .subtitle { color: var(--text-secondary); font-size: 0.85rem; margin-top: 4px; }
+
+        .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab { padding: 10px 24px; background: var(--bg-glass); border: 1px solid var(--border-glass); border-radius: 12px; color: var(--text-secondary); cursor: pointer; transition: all 0.3s; font-size: 0.9rem; font-weight: 500; }
+        .tab:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+        .tab.active { background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(255,61,170,0.15)); color: var(--accent-cyan); border-color: var(--accent-cyan); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+        .glass-card { background: var(--bg-glass); backdrop-filter: blur(20px); border: 1px solid var(--border-glass); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+        .glass-card h2 { font-size: 1.15rem; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .stat-card { background: var(--bg-glass); border: 1px solid var(--border-glass); border-radius: 14px; padding: 16px; text-align: center; }
+        .stat-value { font-size: 1.6rem; font-weight: 700; }
+        .stat-label { font-size: 0.72rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Forms */
+        .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 12px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 0.72rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+        .form-group input, .form-group select { padding: 9px 12px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-glass); border-radius: 8px; color: var(--text-primary); font-family: inherit; font-size: 0.88rem; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent-cyan); }
+        select option { background: var(--bg-secondary); }
+
+        .btn { padding: 9px 18px; border-radius: 10px; border: 1px solid var(--border-glass); background: var(--bg-glass); color: var(--text-primary); cursor: pointer; font-size: 0.85rem; font-family: inherit; transition: all 0.3s; white-space: nowrap; }
+        .btn:hover { background: rgba(255,255,255,0.1); border-color: var(--accent-cyan); }
+        .btn.primary { background: linear-gradient(135deg, rgba(0,212,255,0.3), rgba(255,61,170,0.2)); border-color: var(--accent-cyan); }
+        .btn.success { border-color: var(--accent-green); color: var(--accent-green); }
+        .btn.danger { border-color: var(--accent-red); color: var(--accent-red); font-size: 0.75rem; padding: 4px 10px; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Keyword chips */
+        .keyword-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .keyword-chip {
+            padding: 6px 14px; border-radius: 8px; font-size: 0.82rem; cursor: pointer;
+            background: rgba(255,255,255,0.04); border: 1px solid var(--border-glass);
+            transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+        }
+        .keyword-chip:hover { background: rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.3); }
+        .keyword-chip.active { background: rgba(0,212,255,0.15); border-color: var(--accent-cyan); color: var(--accent-cyan); }
+        .keyword-chip .brand-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .brand-canon { background: #e41e1e; }
+        .brand-nikon { background: #ffd600; }
+        .brand-sony { background: #00a4e4; }
+        .brand-fujifilm { background: #00a651; }
+        .brand-olympus { background: #08308c; }
+        .brand-panasonic { background: #0068b7; }
+        .brand-pentax { background: #00a78b; }
+
+        .brand-filters { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+        .brand-filter { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; cursor: pointer; border: 1px solid var(--border-glass); background: var(--bg-glass); color: var(--text-secondary); transition: all 0.2s; }
+        .brand-filter:hover { background: rgba(255,255,255,0.08); }
+        .brand-filter.active { color: var(--text-primary); background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25); }
+
+        /* eBay results grid */
+        .ebay-results { display: grid; gap: 8px; max-height: 650px; overflow-y: auto; }
+        .ebay-item {
+            display: grid; grid-template-columns: auto 60px 1fr auto auto; gap: 12px; align-items: center;
+            padding: 10px 14px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 10px; transition: all 0.2s; cursor: pointer;
+        }
+        .ebay-item:hover { background: rgba(255,255,255,0.05); }
+        .ebay-item.selected { background: rgba(0,230,118,0.08); border-color: rgba(0,230,118,0.25); }
+        .ebay-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent-green); cursor: pointer; }
+        .ebay-item-img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; background: var(--bg-secondary); }
+        .ebay-item-title { font-size: 0.85rem; line-height: 1.4; }
+        .ebay-item-title a { color: var(--text-primary); text-decoration: none; }
+        .ebay-item-title a:hover { color: var(--accent-cyan); }
+        .ebay-item-price { font-size: 1rem; font-weight: 700; color: var(--accent-green); white-space: nowrap; }
+
+        /* Selection summary */
+        .selection-summary {
+            padding: 14px 18px; background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.2);
+            border-radius: 12px; margin-top: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        }
+        .selection-stats { display: flex; gap: 20px; flex-wrap: wrap; }
+        .selection-stat { text-align: center; }
+        .selection-stat .val { font-size: 1.2rem; font-weight: 700; }
+        .selection-stat .lbl { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; }
+
+        /* Loading */
+        .loading { display: flex; align-items: center; justify-content: center; padding: 40px; gap: 12px; color: var(--text-secondary); }
+        .spinner { width: 24px; height: 24px; border: 3px solid var(--border-glass); border-top-color: var(--accent-cyan); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Data table */
+        .data-table { width: 100%; border-collapse: separate; border-spacing: 0 3px; }
+        .data-table th { text-align: left; padding: 8px 12px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); border-bottom: 1px solid var(--border-glass); }
+        .data-table td { padding: 10px 12px; font-size: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.03); }
+
+        /* Deal cards */
+        .deal-list { display: grid; gap: 12px; }
+        .deal-card { background: rgba(20,20,50,0.7); border: 1px solid var(--border-glass); border-radius: 14px; padding: 16px; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; transition: all 0.3s; position: relative; overflow: hidden; }
+        .deal-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:4px 0 0 4px; }
+        .deal-card.high-profit::before { background: var(--accent-green); }
+        .deal-card.medium-profit::before { background: var(--accent-yellow); }
+        .deal-card.low-profit::before { background: var(--accent-orange); }
+        .deal-info h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+        .deal-info h3 a { color: var(--text-primary); text-decoration: none; }
+        .deal-info h3 a:hover { color: var(--accent-cyan); }
+        .deal-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; color: var(--text-secondary); }
+        .deal-prices { text-align: right; }
+        .deal-prices .buy-price { font-size: 1.2rem; font-weight: 700; color: var(--accent-orange); }
+        .deal-prices .ebay-price { font-size: 0.82rem; color: var(--text-secondary); }
+        .deal-prices .profit { font-size: 1rem; font-weight: 700; color: var(--accent-green); }
+        .source-badge { display: inline-flex; padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; }
+        .source-badge.mercari { background: rgba(255,107,53,0.15); color: var(--accent-orange); }
+        .source-badge.yahoo { background: rgba(255,23,68,0.15); color: var(--accent-red); }
+
+        .controls { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+        .file-input-wrapper { position: relative; }
+        .file-input-wrapper input[type="file"] { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+        .empty-state { text-align: center; padding: 50px 20px; color: var(--text-dim); }
+        .empty-state .icon { font-size: 3.5rem; margin-bottom: 12px; opacity: 0.5; }
+        .toast { position: fixed; bottom: 24px; right: 24px; padding: 14px 22px; border-radius: 12px; font-size: 0.9rem; z-index: 100; animation: slideUp 0.3s ease; }
+        .toast.success { background: rgba(0,230,118,0.2); border: 1px solid rgba(0,230,118,0.4); color: var(--accent-green); }
+        @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+        @media (max-width: 768px) { .container { padding: 10px; } .ebay-item { grid-template-columns: auto 1fr auto; } .ebay-item-img { display: none; } }
+
+        /* Model management */
+        .model-list { display: grid; gap: 6px; max-height: 500px; overflow-y: auto; }
+        .model-item {
+            display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center;
+            padding: 8px 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px; font-size: 0.85rem;
+        }
+        .model-item:hover { background: rgba(255,255,255,0.04); }
+        .model-item .model-kw { color: var(--text-secondary); font-size: 0.78rem; }
+        .model-item .model-cat { font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; background: rgba(255,255,255,0.06); color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header class="header">
+        <h1>📷 カメラせどりダッシュボード</h1>
+        <p class="subtitle">eBay落札相場を取得 → チェックで選択 → メルカリ/ヤフオクと比較</p>
+    </header>
+
+    <div class="tabs">
+        <div class="tab active" data-tab="ebay">📊 eBay相場取得</div>
+        <div class="tab" data-tab="mercari">🟠 メルカリスキャン</div>
+        <div class="tab" data-tab="saved">💾 保存済み相場</div>
+        <div class="tab" data-tab="deals">🎯 お買い得品</div>
+        <div class="tab" data-tab="models">⚙️ モデル管理</div>
+        <div class="tab" data-tab="howto">📖 使い方</div>
+    </div>
+
+    <!-- ===== Tab: eBay Search ===== -->
+    <div class="tab-content active" id="contentEbay">
+        <div class="glass-card">
+            <h2>🔍 eBay Sold Items 検索</h2>
+            <p style="color:var(--text-secondary);font-size:0.82rem;margin-bottom:14px;">
+                キーワードをクリックするか、自由入力で検索。結果からチェックボックスで選択して相場を保存します。
+            </p>
+
+            <!-- Brand filters -->
+            <div class="brand-filters" id="brandFilters">
+                <div class="brand-filter active" data-brand="all" onclick="filterChips('all')">全て</div>
+                <div class="brand-filter" data-brand="canon" onclick="filterChips('canon')">🔴 Canon</div>
+                <div class="brand-filter" data-brand="nikon" onclick="filterChips('nikon')">🟡 Nikon</div>
+                <div class="brand-filter" data-brand="sony" onclick="filterChips('sony')">🔵 Sony</div>
+                <div class="brand-filter" data-brand="fujifilm" onclick="filterChips('fujifilm')">🟢 Fujifilm</div>
+                <div class="brand-filter" data-brand="olympus" onclick="filterChips('olympus')">🔷 Olympus</div>
+                <div class="brand-filter" data-brand="panasonic" onclick="filterChips('panasonic')">🔵 Panasonic</div>
+                <div class="brand-filter" data-brand="pentax" onclick="filterChips('pentax')">🟩 Pentax</div>
+            </div>
+            <!-- Preset keywords -->
+            <div class="keyword-chips" id="keywordChips"></div>
+
+            <div class="form-row">
+                <div class="form-group" style="flex:1;min-width:250px;">
+                    <label>検索キーワード</label>
+                    <input type="text" id="ebaySearchInput" placeholder="例: Canon EOS 5D Mark IV body Japan">
+                </div>
+                <div class="form-group">
+                    <label>ブランド</label>
+                    <select id="ebayBrand">
+                        <option value="canon">Canon</option>
+                        <option value="nikon">Nikon</option>
+                        <option value="sony">Sony</option>
+                        <option value="fujifilm">Fujifilm</option>
+                        <option value="olympus">Olympus/OM</option>
+                        <option value="panasonic">Panasonic</option>
+                        <option value="pentax">Pentax</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>カテゴリ</label>
+                    <select id="ebayCat">
+                        <option value="dslr">一眼レフ</option>
+                        <option value="mirrorless">ミラーレス</option>
+                    </select>
+                </div>
+                <button class="btn primary" id="searchBtn" onclick="doSearch()">🔍 検索</button>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="glass-card" id="resultsCard" style="display:none;">
+            <h2>📋 検索結果 <span id="resultCount" style="color:var(--text-secondary);font-weight:400;font-size:0.85rem;"></span></h2>
+            <div class="controls">
+                <button class="btn" onclick="selectAll()">☑ 全選択</button>
+                <button class="btn" onclick="deselectAll()">☐ 全解除</button>
+                <span style="color:var(--text-dim);font-size:0.8rem;" id="selectionInfo">0件選択中</span>
+            </div>
+            <div class="ebay-results" id="ebayResults"></div>
+
+            <div class="selection-summary" id="selectionSummary" style="display:none;">
+                <div class="selection-stats">
+                    <div class="selection-stat"><div class="val" style="color:var(--accent-cyan);" id="selCount">0</div><div class="lbl">選択数</div></div>
+                    <div class="selection-stat"><div class="val" style="color:var(--accent-green);" id="selMedian">$0</div><div class="lbl">中央値</div></div>
+                    <div class="selection-stat"><div class="val" style="color:var(--accent-yellow);" id="selAvg">$0</div><div class="lbl">平均</div></div>
+                    <div class="selection-stat"><div class="val" style="color:var(--text-secondary);" id="selRange">-</div><div class="lbl">範囲</div></div>
+                </div>
+                <div>
+                    <div class="form-group" style="margin-bottom:8px;">
+                        <label>保存名</label>
+                        <input type="text" id="saveName" placeholder="例: Canon EOS 5D Mark IV" style="width:220px;">
+                    </div>
+                    <button class="btn success" onclick="saveSelection()">💾 この相場を保存</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="loadingIndicator" style="display:none;" class="glass-card">
+            <div class="loading"><div class="spinner"></div><span>eBay検索中... (初回はChromeの起動に10秒ほどかかります)</span></div>
+        </div>
+    </div>
+
+    <!-- ===== Tab: Mercari Scan ===== -->
+    <div class="tab-content" id="contentMercari">
+        <div class="glass-card">
+            <h2>🟠 メルカリ 検索</h2>
+            <p style="color:var(--text-secondary);font-size:0.82rem;margin-bottom:14px;">
+                メルカリの販売中商品を検索し、保存済みeBay相場と自動比較します。
+            </p>
+            <div class="form-row">
+                <div class="form-group" style="flex:1;min-width:250px;">
+                    <label>検索キーワード</label>
+                    <input type="text" id="mercariSearchInput" placeholder="例: Canon EOS 5D Mark IV ボディ">
+                </div>
+                <button class="btn primary" id="mercariSearchBtn" onclick="doMercariSearch()">🔍 メルカリ検索</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+                <button class="btn" style="font-size:0.78rem;" onclick="mercariQuick('Canon EOS 5D ボディ')">🔴 Canon 5D</button>
+                <button class="btn" style="font-size:0.78rem;" onclick="mercariQuick('Canon EOS R6 ボディ')">🔴 Canon R6</button>
+                <button class="btn" style="font-size:0.78rem;" onclick="mercariQuick('Nikon D850 ボディ')">🟡 Nikon D850</button>
+                <button class="btn" style="font-size:0.78rem;" onclick="mercariQuick('Nikon Z6 ボディ')">🟡 Nikon Z6</button>
+                <button class="btn" style="font-size:0.78rem;" onclick="mercariQuick('Sony A7III ボディ')">🔵 Sony A7III</button>
+                <button class="btn" style="font-size:0.78rem;" onclick="mercariQuick('Sony A7C ボディ')">🔵 Sony A7C</button>
+                <button class="btn" style="font-size:0.78rem;" onclick="mercariQuick('Fujifilm X-T4 ボディ')">🟢 Fuji X-T4</button>
+                <button class="btn" style="font-size:0.78rem;" onclick="mercariQuick('Fujifilm X-S10 ボディ')">🟢 Fuji X-S10</button>
+            </div>
+        </div>
+
+        <div id="mercariLoading" style="display:none;" class="glass-card">
+            <div class="loading"><div class="spinner"></div><span>メルカリ検索中... (10秒ほどかかります)</span></div>
+        </div>
+
+        <div class="glass-card" id="mercariResultsCard" style="display:none;">
+            <h2>📦 メルカリ検索結果 <span id="mercariResultCount" style="color:var(--text-secondary);font-weight:400;font-size:0.85rem;"></span></h2>
+            <div class="ebay-results" id="mercariResults"></div>
+        </div>
+    </div>
+
+    <!-- ===== Tab: Saved Prices ===== -->
+    <div class="tab-content" id="contentSaved">
+        <div class="glass-card">
+            <h2>💾 保存済みeBay相場</h2>
+            <div class="controls">
+                <button class="btn" onclick="loadSavedPrices()">🔄 更新</button>
+                <div class="file-input-wrapper"><button class="btn primary">📂 JSONインポート</button><input type="file" accept=".json" id="importEbayFile"></div>
+                <button class="btn" onclick="exportPrices()">💾 JSONエクスポート</button>
+            </div>
+            <div id="savedPricesTable">
+                <div class="empty-state"><div class="icon">💾</div><p>保存済みの相場データがありません</p></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Tab: Deals ===== -->
+    <div class="tab-content" id="contentDeals">
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-value" style="color:var(--accent-green);" id="statDeals">0</div><div class="stat-label">お買い得品</div></div>
+            <div class="stat-card"><div class="stat-value" style="color:var(--accent-cyan);" id="statAvgProfit">¥0</div><div class="stat-label">平均利益</div></div>
+            <div class="stat-card"><div class="stat-value" style="color:var(--accent-magenta);" id="statMaxProfit">¥0</div><div class="stat-label">最大利益</div></div>
+        </div>
+        <div class="glass-card">
+            <h2>🎯 お買い得品一覧</h2>
+            <div class="controls">
+                <div class="file-input-wrapper"><button class="btn primary">📂 deals.json を読込</button><input type="file" accept=".json" id="loadDealsFile"></div>
+                <button class="btn" id="sortProfit" onclick="sortDeals('profit')">💰 利益順</button>
+                <button class="btn" id="sortRatio" onclick="sortDeals('ratio')">📉 割合順</button>
+            </div>
+            <div class="deal-list" id="dealList">
+                <div class="empty-state"><div class="icon">📂</div><p>data/deals.json を読み込んでください</p></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Tab: Model Management ===== -->
+    <div class="tab-content" id="contentModels">
+        <div class="glass-card">
+            <h2>➕ モデルを追加</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>ブランド</label>
+                    <select id="addBrand">
+                        <option value="canon">Canon</option>
+                        <option value="nikon">Nikon</option>
+                        <option value="sony">Sony</option>
+                        <option value="fujifilm">Fujifilm</option>
+                        <option value="olympus">Olympus/OM</option>
+                        <option value="panasonic">Panasonic</option>
+                        <option value="pentax">Pentax</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>カテゴリ</label>
+                    <select id="addCat">
+                        <option value="dslr">一眼レフ</option>
+                        <option value="mirrorless">ミラーレス</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex:1;min-width:160px;">
+                    <label>表示名</label>
+                    <input type="text" id="addLabel" placeholder="例: 5D IV">
+                </div>
+                <div class="form-group" style="flex:2;min-width:250px;">
+                    <label>eBay検索キーワード</label>
+                    <input type="text" id="addKeyword" placeholder="例: Canon EOS 5D Mark IV body Japan">
+                </div>
+                <button class="btn primary" onclick="addModel()">➕ 追加</button>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h2>📷 登録済みモデル一覧 <span id="modelCount" style="color:var(--text-secondary);font-weight:400;font-size:0.85rem;"></span></h2>
+            <div class="controls">
+                <button class="btn" onclick="resetToDefaults()">🔄 デフォルトに戻す</button>
+                <button class="btn" onclick="exportKeywords()">💾 エクスポート</button>
+                <div class="file-input-wrapper"><button class="btn primary">📂 インポート</button><input type="file" accept=".json" id="importKeywordsFile"></div>
+            </div>
+            <div class="brand-filters" id="modelBrandFilters">
+                <div class="brand-filter active" data-brand="all" onclick="filterModels('all')">全て</div>
+                <div class="brand-filter" data-brand="canon" onclick="filterModels('canon')">🔴 Canon</div>
+                <div class="brand-filter" data-brand="nikon" onclick="filterModels('nikon')">🟡 Nikon</div>
+                <div class="brand-filter" data-brand="sony" onclick="filterModels('sony')">🔵 Sony</div>
+                <div class="brand-filter" data-brand="fujifilm" onclick="filterModels('fujifilm')">🟢 Fujifilm</div>
+                <div class="brand-filter" data-brand="olympus" onclick="filterModels('olympus')">🔷 Olympus</div>
+                <div class="brand-filter" data-brand="panasonic" onclick="filterModels('panasonic')">🔵 Panasonic</div>
+                <div class="brand-filter" data-brand="pentax" onclick="filterModels('pentax')">🟩 Pentax</div>
+            </div>
+            <div class="model-list" id="modelList"></div>
+        </div>
+    </div>
+
+    <!-- ===== Tab: How to ===== -->
+    <div class="tab-content" id="contentHowto">
+        <div class="glass-card">
+            <h2>📖 使い方</h2>
+            <div style="line-height:2;color:var(--text-secondary);">
+                <h3 style="color:var(--accent-cyan);margin-bottom:8px;">Step 1: サーバー起動</h3>
+                <pre style="background:var(--bg-secondary);padding:14px;border-radius:8px;margin:8px 0;"><code style="color:var(--accent-green);">cd /home/siera/siera_ws/src/siera_camera
+python3 server.py</code></pre>
+                <p>ブラウザで <a href="http://localhost:8080" style="color:var(--accent-cyan);">http://localhost:8080</a> を開く</p>
+
+                <h3 style="color:var(--accent-cyan);margin:16px 0 8px;">Step 2: eBay相場を取得</h3>
+                <p>「📊 eBay相場取得」タブでキーワードをクリック → 結果からチェックで選択 → 保存</p>
+
+                <h3 style="color:var(--accent-cyan);margin:16px 0 8px;">Step 3: メルカリ/ヤフオクをスキャン</h3>
+                <pre style="background:var(--bg-secondary);padding:14px;border-radius:8px;margin:8px 0;"><code style="color:var(--accent-green);">python3 main.py --scan-once</code></pre>
+
+                <h3 style="color:var(--accent-cyan);margin:16px 0 8px;">Step 4: 結果確認</h3>
+                <p>「🎯 お買い得品」タブで data/deals.json を読み込む</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// =============== Config ===============
+const API_BASE = window.location.origin;
+const PRESET_KEYWORDS = [
+    // === Canon 一眼レフ ===
+    { brand: 'canon', cat: 'dslr', keyword: 'Canon EOS 1DX Mark III body Japan', label: '1DX III' },
+    { brand: 'canon', cat: 'dslr', keyword: 'Canon EOS 1DX Mark II body Japan', label: '1DX II' },
+    { brand: 'canon', cat: 'dslr', keyword: 'Canon EOS 5D Mark IV body Japan', label: '5D IV' },
+    { brand: 'canon', cat: 'dslr', keyword: 'Canon EOS 5D Mark III body Japan', label: '5D III' },
+    { brand: 'canon', cat: 'dslr', keyword: 'Canon EOS 5D Mark II body Japan', label: '5D II' },
+    { brand: 'canon', cat: 'dslr', keyword: 'Canon EOS 5DS R body Japan', label: '5DS R' },
+    { brand: 'canon', cat: 'dslr', keyword: 'Canon EOS 6D Mark II body Japan', label: '6D II' },
+    { brand: 'canon', cat: 'dslr', keyword: 'Canon EOS 6D body Japan', label: '6D' },
+    { brand: 'canon', cat: 'dslr', keyword: 'Canon EOS 7D Mark II body Japan', label: '7D II' },
+    { brand: 'canon', cat: 'dslr', keyword: 'Canon EOS 90D body Japan', label: '90D' },
+    { brand: 'canon', cat: 'dslr', keyword: 'Canon EOS 80D body Japan', label: '80D' },
+    // === Canon ミラーレス ===
+    { brand: 'canon', cat: 'mirrorless', keyword: 'Canon EOS R3 body Japan', label: 'R3' },
+    { brand: 'canon', cat: 'mirrorless', keyword: 'Canon EOS R5 body Japan', label: 'R5' },
+    { brand: 'canon', cat: 'mirrorless', keyword: 'Canon EOS R5 Mark II body Japan', label: 'R5 II' },
+    { brand: 'canon', cat: 'mirrorless', keyword: 'Canon EOS R6 body Japan', label: 'R6' },
+    { brand: 'canon', cat: 'mirrorless', keyword: 'Canon EOS R6 Mark II body Japan', label: 'R6 II' },
+    { brand: 'canon', cat: 'mirrorless', keyword: 'Canon EOS R7 body Japan', label: 'R7' },
+    { brand: 'canon', cat: 'mirrorless', keyword: 'Canon EOS R8 body Japan', label: 'R8' },
+    { brand: 'canon', cat: 'mirrorless', keyword: 'Canon EOS R10 body Japan', label: 'R10' },
+    { brand: 'canon', cat: 'mirrorless', keyword: 'Canon EOS R body Japan', label: 'R' },
+    { brand: 'canon', cat: 'mirrorless', keyword: 'Canon EOS RP body Japan', label: 'RP' },
+
+    // === Nikon 一眼レフ ===
+    { brand: 'nikon', cat: 'dslr', keyword: 'Nikon D6 body Japan', label: 'D6' },
+    { brand: 'nikon', cat: 'dslr', keyword: 'Nikon D5 body Japan', label: 'D5' },
+    { brand: 'nikon', cat: 'dslr', keyword: 'Nikon D850 body Japan', label: 'D850' },
+    { brand: 'nikon', cat: 'dslr', keyword: 'Nikon D810 body Japan', label: 'D810' },
+    { brand: 'nikon', cat: 'dslr', keyword: 'Nikon D780 body Japan', label: 'D780' },
+    { brand: 'nikon', cat: 'dslr', keyword: 'Nikon D750 body Japan', label: 'D750' },
+    { brand: 'nikon', cat: 'dslr', keyword: 'Nikon D610 body Japan', label: 'D610' },
+    { brand: 'nikon', cat: 'dslr', keyword: 'Nikon D500 body Japan', label: 'D500' },
+    { brand: 'nikon', cat: 'dslr', keyword: 'Nikon D7500 body Japan', label: 'D7500' },
+    { brand: 'nikon', cat: 'dslr', keyword: 'Nikon D7200 body Japan', label: 'D7200' },
+    // === Nikon ミラーレス ===
+    { brand: 'nikon', cat: 'mirrorless', keyword: 'Nikon Z9 body Japan', label: 'Z9' },
+    { brand: 'nikon', cat: 'mirrorless', keyword: 'Nikon Z8 body Japan', label: 'Z8' },
+    { brand: 'nikon', cat: 'mirrorless', keyword: 'Nikon Z7 II body Japan', label: 'Z7 II' },
+    { brand: 'nikon', cat: 'mirrorless', keyword: 'Nikon Z7 body Japan', label: 'Z7' },
+    { brand: 'nikon', cat: 'mirrorless', keyword: 'Nikon Z6 III body Japan', label: 'Z6 III' },
+    { brand: 'nikon', cat: 'mirrorless', keyword: 'Nikon Z6 II body Japan', label: 'Z6 II' },
+    { brand: 'nikon', cat: 'mirrorless', keyword: 'Nikon Z6 body Japan', label: 'Z6' },
+    { brand: 'nikon', cat: 'mirrorless', keyword: 'Nikon Z5 body Japan', label: 'Z5' },
+    { brand: 'nikon', cat: 'mirrorless', keyword: 'Nikon Zf body Japan', label: 'Zf' },
+    { brand: 'nikon', cat: 'mirrorless', keyword: 'Nikon Z50 body Japan', label: 'Z50' },
+    { brand: 'nikon', cat: 'mirrorless', keyword: 'Nikon Zfc body Japan', label: 'Zfc' },
+
+    // === Sony ミラーレス ===
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A1 body Japan', label: 'A1' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A9 III body Japan', label: 'A9 III' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A9 II body Japan', label: 'A9 II' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A7R V body Japan', label: 'A7R V' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A7R IV body Japan', label: 'A7R IV' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A7R III body Japan', label: 'A7R III' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A7 IV body Japan', label: 'A7 IV' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A7 III body Japan', label: 'A7 III' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A7C II body Japan', label: 'A7C II' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A7C body Japan', label: 'A7C' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A7S III body Japan', label: 'A7S III' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A6700 body Japan', label: 'A6700' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A6600 body Japan', label: 'A6600' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A6400 body Japan', label: 'A6400' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony A6100 body Japan', label: 'A6100' },
+    { brand: 'sony', cat: 'mirrorless', keyword: 'Sony ZV-E10 body Japan', label: 'ZV-E10' },
+
+    // === Fujifilm ミラーレス ===
+    { brand: 'fujifilm', cat: 'mirrorless', keyword: 'Fujifilm X-H2S body Japan', label: 'X-H2S' },
+    { brand: 'fujifilm', cat: 'mirrorless', keyword: 'Fujifilm X-H2 body Japan', label: 'X-H2' },
+    { brand: 'fujifilm', cat: 'mirrorless', keyword: 'Fujifilm X-T5 body Japan', label: 'X-T5' },
+    { brand: 'fujifilm', cat: 'mirrorless', keyword: 'Fujifilm X-T4 body Japan', label: 'X-T4' },
+    { brand: 'fujifilm', cat: 'mirrorless', keyword: 'Fujifilm X-T3 body Japan', label: 'X-T3' },
+    { brand: 'fujifilm', cat: 'mirrorless', keyword: 'Fujifilm X-T30 II body Japan', label: 'X-T30 II' },
+    { brand: 'fujifilm', cat: 'mirrorless', keyword: 'Fujifilm X-T30 body Japan', label: 'X-T30' },
+    { brand: 'fujifilm', cat: 'mirrorless', keyword: 'Fujifilm X-S20 body Japan', label: 'X-S20' },
+    { brand: 'fujifilm', cat: 'mirrorless', keyword: 'Fujifilm X-S10 body Japan', label: 'X-S10' },
+    { brand: 'fujifilm', cat: 'mirrorless', keyword: 'Fujifilm X-Pro3 body Japan', label: 'X-Pro3' },
+    { brand: 'fujifilm', cat: 'mirrorless', keyword: 'Fujifilm X-E4 body Japan', label: 'X-E4' },
+    { brand: 'fujifilm', cat: 'mirrorless', keyword: 'Fujifilm GFX 50S II body Japan', label: 'GFX 50S II' },
+    { brand: 'fujifilm', cat: 'mirrorless', keyword: 'Fujifilm GFX 100S body Japan', label: 'GFX 100S' },
+
+    // === Olympus / OM System ===
+    { brand: 'olympus', cat: 'mirrorless', keyword: 'Olympus OM-1 Mark II body Japan', label: 'OM-1 II' },
+    { brand: 'olympus', cat: 'mirrorless', keyword: 'Olympus OM-1 body Japan', label: 'OM-1' },
+    { brand: 'olympus', cat: 'mirrorless', keyword: 'Olympus E-M1 Mark III body Japan', label: 'E-M1 III' },
+    { brand: 'olympus', cat: 'mirrorless', keyword: 'Olympus E-M1 Mark II body Japan', label: 'E-M1 II' },
+    { brand: 'olympus', cat: 'mirrorless', keyword: 'Olympus E-M5 Mark III body Japan', label: 'E-M5 III' },
+    { brand: 'olympus', cat: 'mirrorless', keyword: 'Olympus PEN E-P7 body Japan', label: 'PEN E-P7' },
+
+    // === Panasonic ===
+    { brand: 'panasonic', cat: 'mirrorless', keyword: 'Panasonic Lumix S5 II body Japan', label: 'S5 II' },
+    { brand: 'panasonic', cat: 'mirrorless', keyword: 'Panasonic Lumix S5 body Japan', label: 'S5' },
+    { brand: 'panasonic', cat: 'mirrorless', keyword: 'Panasonic Lumix S1 body Japan', label: 'S1' },
+    { brand: 'panasonic', cat: 'mirrorless', keyword: 'Panasonic Lumix GH6 body Japan', label: 'GH6' },
+    { brand: 'panasonic', cat: 'mirrorless', keyword: 'Panasonic Lumix GH5 II body Japan', label: 'GH5 II' },
+    { brand: 'panasonic', cat: 'mirrorless', keyword: 'Panasonic Lumix GH5 body Japan', label: 'GH5' },
+    { brand: 'panasonic', cat: 'mirrorless', keyword: 'Panasonic Lumix G9 body Japan', label: 'G9' },
+
+    // === Pentax ===
+    { brand: 'pentax', cat: 'dslr', keyword: 'Pentax K-1 Mark II body Japan', label: 'K-1 II' },
+    { brand: 'pentax', cat: 'dslr', keyword: 'Pentax K-1 body Japan', label: 'K-1' },
+    { brand: 'pentax', cat: 'dslr', keyword: 'Pentax K-3 Mark III body Japan', label: 'K-3 III' },
+    { brand: 'pentax', cat: 'dslr', keyword: 'Pentax K-3 II body Japan', label: 'K-3 II' },
+    { brand: 'pentax', cat: 'dslr', keyword: 'Pentax K-70 body Japan', label: 'K-70' },
+    { brand: 'pentax', cat: 'dslr', keyword: 'Pentax KF body Japan', label: 'KF' },
+];
+
+const DEFAULT_KEYWORDS = [...PRESET_KEYWORDS];
+
+let activeKeywords = [];
+let searchResults = [];
+let savedPrices = [];
+let dealsData = [];
+let dealSort = 'profit';
+let modelBrandFilter = 'all';
+
+// =============== Init ===============
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    const id = 'content' + t.dataset.tab.charAt(0).toUpperCase() + t.dataset.tab.slice(1);
+    document.getElementById(id).classList.add('active');
+    if (t.dataset.tab === 'saved') loadSavedPrices();
+    if (t.dataset.tab === 'models') renderModelList();
+}));
+
+// Load keywords on startup
+async function loadKeywords() {
+    try {
+        const resp = await fetch(`${API_BASE}/api/keywords`);
+        const data = await resp.json();
+        if (data.keywords && data.keywords.length > 0) {
+            activeKeywords = data.keywords;
+        } else {
+            activeKeywords = [...DEFAULT_KEYWORDS];
+        }
+    } catch (e) {
+        activeKeywords = [...DEFAULT_KEYWORDS];
+    }
+    renderChips();
+}
+
+async function saveKeywords() {
+    try {
+        await fetch(`${API_BASE}/api/keywords`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ keywords: activeKeywords }),
+        });
+    } catch (e) { /* offline fallback */ }
+}
+
+loadKeywords();
+
+// Render keyword chips
+const chipsEl = document.getElementById('keywordChips');
+let chipBrandFilter = 'all';
+
+function renderChips() {
+    chipsEl.innerHTML = '';
+    activeKeywords.forEach((pk, i) => {
+        if (chipBrandFilter !== 'all' && pk.brand !== chipBrandFilter) return;
+        const chip = document.createElement('div');
+        chip.className = 'keyword-chip';
+        chip.dataset.brand = pk.brand;
+        chip.innerHTML = `<span class="brand-dot brand-${pk.brand}"></span>${pk.label}`;
+        chip.onclick = () => {
+            document.getElementById('ebaySearchInput').value = pk.keyword;
+            document.getElementById('ebayBrand').value = pk.brand;
+            document.getElementById('ebayCat').value = pk.cat;
+            document.getElementById('saveName').value = pk.label;
+            document.querySelectorAll('.keyword-chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+        };
+        chipsEl.appendChild(chip);
+    });
+}
+
+function filterChips(brand) {
+    chipBrandFilter = brand;
+    document.querySelectorAll('.brand-filter').forEach(b => b.classList.toggle('active', b.dataset.brand === brand));
+    renderChips();
+}
+
+renderChips();
+
+// =============== eBay Search ===============
+async function doSearch() {
+    const keyword = document.getElementById('ebaySearchInput').value.trim();
+    if (!keyword) { alert('キーワードを入力してください'); return; }
+
+    document.getElementById('loadingIndicator').style.display = 'block';
+    document.getElementById('resultsCard').style.display = 'none';
+    document.getElementById('searchBtn').disabled = true;
+
+    try {
+        const resp = await fetch(`${API_BASE}/api/ebay-search?keyword=${encodeURIComponent(keyword)}`);
+        const data = await resp.json();
+
+        if (data.error) { alert('エラー: ' + data.error); return; }
+
+        searchResults = data.items || [];
+        renderResults();
+    } catch (e) {
+        alert('サーバーに接続できません。\npython3 server.py を実行していますか？\n\n' + e.message);
+    } finally {
+        document.getElementById('loadingIndicator').style.display = 'none';
+        document.getElementById('searchBtn').disabled = false;
+    }
+}
+
+document.getElementById('ebaySearchInput').addEventListener('keypress', e => { if (e.key === 'Enter') doSearch(); });
+
+function renderResults() {
+    const container = document.getElementById('ebayResults');
+    const card = document.getElementById('resultsCard');
+    card.style.display = 'block';
+    document.getElementById('resultCount').textContent = `(${searchResults.length}件)`;
+
+    if (!searchResults.length) {
+        container.innerHTML = '<div class="empty-state"><div class="icon">🔍</div><p>結果が見つかりませんでした</p></div>';
+        return;
+    }
+
+    container.innerHTML = searchResults.map((item, i) => `
+        <div class="ebay-item" id="item-${i}" onclick="toggleItem(${i})">
+            <input type="checkbox" id="cb-${i}" onclick="event.stopPropagation(); toggleItem(${i})" checked>
+            ${item.image ? `<img class="ebay-item-img" src="${item.image}" alt="" loading="lazy" onerror="this.style.display='none'">` : '<div class="ebay-item-img" style="display:flex;align-items:center;justify-content:center;font-size:1.5rem;">📷</div>'}
+            <div class="ebay-item-title"><a href="${item.url}" target="_blank" onclick="event.stopPropagation()">${esc(item.title)}</a></div>
+            <div class="ebay-item-price">$${item.price_usd.toFixed(2)}</div>
+        </div>
+    `).join('');
+
+    // デフォルトで全選択
+    updateSelection();
+
+    // 保存名を自動設定
+    if (!document.getElementById('saveName').value) {
+        document.getElementById('saveName').value = document.getElementById('ebaySearchInput').value.replace(/ body Japan/i, '').trim();
+    }
+}
+
+function toggleItem(i) {
+    const cb = document.getElementById(`cb-${i}`);
+    const el = document.getElementById(`item-${i}`);
+    // checkbox click already toggled, div click needs manual toggle
+    if (event.target.tagName !== 'INPUT') cb.checked = !cb.checked;
+    el.classList.toggle('selected', cb.checked);
+    updateSelection();
+}
+
+function selectAll() { searchResults.forEach((_, i) => { document.getElementById(`cb-${i}`).checked = true; document.getElementById(`item-${i}`).classList.add('selected'); }); updateSelection(); }
+function deselectAll() { searchResults.forEach((_, i) => { document.getElementById(`cb-${i}`).checked = false; document.getElementById(`item-${i}`).classList.remove('selected'); }); updateSelection(); }
+
+function updateSelection() {
+    const selected = [];
+    searchResults.forEach((item, i) => { if (document.getElementById(`cb-${i}`).checked) selected.push(item.price_usd); });
+
+    document.getElementById('selectionInfo').textContent = `${selected.length}件選択中`;
+    const summary = document.getElementById('selectionSummary');
+
+    if (selected.length > 0) {
+        summary.style.display = 'flex';
+        document.getElementById('selCount').textContent = selected.length;
+        document.getElementById('selMedian').textContent = '$' + median(selected).toFixed(2);
+        document.getElementById('selAvg').textContent = '$' + avg(selected).toFixed(2);
+        document.getElementById('selRange').textContent = `$${Math.min(...selected).toFixed(0)} ~ $${Math.max(...selected).toFixed(0)}`;
+    } else {
+        summary.style.display = 'none';
+    }
+}
+
+async function saveSelection() {
+    const selected = [];
+    searchResults.forEach((item, i) => { if (document.getElementById(`cb-${i}`).checked) selected.push(item.price_usd); });
+    if (!selected.length) { alert('1件以上選択してください'); return; }
+
+    const name = document.getElementById('saveName').value.trim() || document.getElementById('ebaySearchInput').value;
+    const brand = document.getElementById('ebayBrand').value;
+    const cat = document.getElementById('ebayCat').value;
+
+    const entry = {
+        brand, category: cat, keyword: name,
+        avg_price_usd: parseFloat(avg(selected).toFixed(2)),
+        median_price_usd: parseFloat(median(selected).toFixed(2)),
+        min_price_usd: parseFloat(Math.min(...selected).toFixed(2)),
+        max_price_usd: parseFloat(Math.max(...selected).toFixed(2)),
+        sample_count: selected.length,
+        prices: [...selected].sort((a,b)=>a-b),
+        updated_at: new Date().toISOString(),
+    };
+
+    try {
+        const resp = await fetch(`${API_BASE}/api/save-prices`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ entry }),
+        });
+        const data = await resp.json();
+        if (data.ok) {
+            showToast(`✅ ${name} を保存 (中央値: $${entry.median_price_usd}, ${entry.sample_count}件)`);
+        }
+    } catch (e) {
+        // フォールバック: ローカルに保存
+        savedPrices = savedPrices.filter(p => !(p.brand === brand && p.category === cat && p.keyword === name));
+        savedPrices.push(entry);
+        showToast(`✅ ${name} をローカルに保存`);
+    }
+}
+
+// =============== Mercari Search ===============
+let mercariResults = [];
+
+function mercariQuick(kw) {
+    document.getElementById('mercariSearchInput').value = kw;
+    doMercariSearch();
+}
+
+async function doMercariSearch() {
+    const keyword = document.getElementById('mercariSearchInput').value.trim();
+    if (!keyword) { alert('キーワードを入力してください'); return; }
+
+    document.getElementById('mercariLoading').style.display = 'block';
+    document.getElementById('mercariResultsCard').style.display = 'none';
+    document.getElementById('mercariSearchBtn').disabled = true;
+
+    try {
+        const resp = await fetch(`${API_BASE}/api/mercari-search?keyword=${encodeURIComponent(keyword)}`);
+        const data = await resp.json();
+
+        if (data.error) { alert('エラー: ' + data.error); return; }
+
+        mercariResults = data.items || [];
+        renderMercariResults();
+    } catch (e) {
+        alert('サーバーに接続できません。\nserver.py を実行していますか？\n\n' + e.message);
+    } finally {
+        document.getElementById('mercariLoading').style.display = 'none';
+        document.getElementById('mercariSearchBtn').disabled = false;
+    }
+}
+
+document.getElementById('mercariSearchInput').addEventListener('keypress', e => { if (e.key === 'Enter') doMercariSearch(); });
+
+function renderMercariResults() {
+    const container = document.getElementById('mercariResults');
+    const card = document.getElementById('mercariResultsCard');
+    card.style.display = 'block';
+    document.getElementById('mercariResultCount').textContent = `(${mercariResults.length}件)`;
+
+    if (!mercariResults.length) {
+        container.innerHTML = '<div class="empty-state"><div class="icon">🔍</div><p>結果が見つかりませんでした</p></div>';
+        return;
+    }
+
+    // eBay相場との比較用: rate=150
+    const rate = 150;
+    const feeRate = 0.13;
+    const shippingJpy = 3000;
+
+    container.innerHTML = mercariResults.map((item, i) => {
+        let profitHtml = '';
+        // 保存済みeBay相場から最も近いものを探す
+        if (savedPrices.length > 0) {
+            // タイトルベースで簡易マッチ
+            let bestMatch = null;
+            let bestScore = 0;
+            for (const sp of savedPrices) {
+                const kw = sp.keyword.toLowerCase();
+                const title = item.title.toLowerCase();
+                let score = 0;
+                for (const word of kw.split(/\s+/)) {
+                    if (title.includes(word)) score++;
+                }
+                if (score > bestScore) { bestScore = score; bestMatch = sp; }
+            }
+            if (bestMatch && bestScore >= 2) {
+                const ebayJpy = bestMatch.median_price_usd * rate;
+                const revenue = ebayJpy * (1 - feeRate);
+                const profit = revenue - item.price_jpy - shippingJpy;
+                const color = profit > 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+                profitHtml = `<div style="font-size:0.78rem;color:${color};font-weight:600;">
+                    ${profit > 0 ? '💰' : '📉'} 推定利益: ¥${Math.round(profit).toLocaleString()}
+                    <span style="color:var(--text-dim);font-weight:400;">(eBay相場: $${bestMatch.median_price_usd} = ¥${Math.round(ebayJpy).toLocaleString()})</span>
+                </div>`;
+            }
+        }
+
+        return `
+            <div class="ebay-item" style="grid-template-columns: 60px 1fr auto;">
+                ${item.image ? `<img class="ebay-item-img" src="${item.image}" alt="" loading="lazy" onerror="this.style.display='none'">` : '<div class="ebay-item-img" style="display:flex;align-items:center;justify-content:center;font-size:1.5rem;">📷</div>'}
+                <div>
+                    <div class="ebay-item-title"><a href="${item.url}" target="_blank">${esc(item.title)}</a></div>
+                    ${profitHtml}
+                </div>
+                <div class="ebay-item-price" style="color:var(--accent-orange);">¥${item.price_jpy.toLocaleString()}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+// =============== Saved Prices ===============
+async function loadSavedPrices() {
+    try {
+        const resp = await fetch(`${API_BASE}/api/ebay-prices`);
+        const data = await resp.json();
+        savedPrices = data.prices || [];
+    } catch (e) { /* use local */ }
+    renderSavedPrices();
+}
+
+function renderSavedPrices() {
+    const el = document.getElementById('savedPricesTable');
+    if (!savedPrices.length) { el.innerHTML = '<div class="empty-state"><div class="icon">💾</div><p>保存済みの相場データがありません</p></div>'; return; }
+    const bn = { canon:'Canon', nikon:'Nikon', sony:'Sony', fujifilm:'Fujifilm', olympus:'Olympus', panasonic:'Panasonic', pentax:'Pentax' };
+    const cn = { dslr:'一眼レフ', mirrorless:'ミラーレス' };
+    el.innerHTML = `<table class="data-table"><thead><tr><th>ブランド</th><th>カテゴリ</th><th>モデル</th><th>中央値(USD)</th><th>中央値(JPY)</th><th>平均</th><th>件数</th><th>操作</th></tr></thead><tbody>
+    ${savedPrices.map((p,i) => `<tr><td>${bn[p.brand]||p.brand}</td><td>${cn[p.category]||p.category}</td><td>${esc(p.keyword)}</td>
+    <td style="color:var(--accent-green);">$${p.median_price_usd}</td><td style="color:var(--accent-yellow);">¥${Math.round(p.median_price_usd*150).toLocaleString()}</td>
+    <td>$${p.avg_price_usd}</td><td>${p.sample_count}</td>
+    <td><button class="btn danger" onclick="deletePrice(${i})">削除</button></td></tr>`).join('')}
+    </tbody></table>`;
+}
+
+function deletePrice(i) { if (confirm('削除しますか？')) { savedPrices.splice(i,1); renderSavedPrices(); } }
+function exportPrices() {
+    const blob = new Blob([JSON.stringify({updated_at:new Date().toISOString(),prices:savedPrices},null,2)],{type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ebay_prices.json'; a.click();
+}
+document.getElementById('importEbayFile').addEventListener('change', function(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = ev => { try { savedPrices = JSON.parse(ev.target.result).prices||[]; renderSavedPrices(); } catch(e) { alert('JSONエラー'); } }; r.readAsText(f);
+});
+
+// =============== Deals ===============
+document.getElementById('loadDealsFile').addEventListener('change', function(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = ev => { try { dealsData = JSON.parse(ev.target.result).deals||[]; renderDeals(); updateDealStats(); } catch(e) { alert('JSONエラー'); } }; r.readAsText(f);
+});
+function sortDeals(s) { dealSort = s; renderDeals(); }
+function renderDeals() {
+    const el = document.getElementById('dealList');
+    let d = [...dealsData];
+    if (dealSort==='profit') d.sort((a,b)=>b.estimated_profit_jpy-a.estimated_profit_jpy);
+    else d.sort((a,b)=>a.price_ratio-b.price_ratio);
+    if (!d.length) { el.innerHTML='<div class="empty-state"><div class="icon">📂</div><p>データなし</p></div>'; return; }
+    el.innerHTML = d.map(deal => {
+        const l=deal.listing, p=deal.estimated_profit_jpy, c=p>=30000?'high-profit':p>=15000?'medium-profit':'low-profit';
+        const s=l.source==='mercari'?'<span class="source-badge mercari">メルカリ</span>':'<span class="source-badge yahoo">ヤフオク</span>';
+        return `<div class="deal-card ${c}"><div class="deal-info"><h3><a href="${l.url}" target="_blank">${esc(l.title)}</a></h3><div class="deal-meta">${s} <span>${(deal.price_ratio*100).toFixed(0)}%</span></div></div><div class="deal-prices"><div class="buy-price">¥${l.price_jpy.toLocaleString()}</div><div class="ebay-price">相場:¥${Math.round(deal.ebay_median_jpy).toLocaleString()}</div><div class="profit">利益:¥${Math.round(p).toLocaleString()}</div></div></div>`;
+    }).join('');
+}
+function updateDealStats() {
+    if (!dealsData.length) return;
+    const ps = dealsData.map(d=>d.estimated_profit_jpy);
+    document.getElementById('statDeals').textContent = dealsData.length;
+    document.getElementById('statAvgProfit').textContent = '¥'+Math.round(avg(ps)).toLocaleString();
+    document.getElementById('statMaxProfit').textContent = '¥'+Math.round(Math.max(...ps)).toLocaleString();
+}
+
+// =============== Utils ===============
+function avg(a) { return a.length ? a.reduce((s,v)=>s+v,0)/a.length : 0; }
+function median(a) { if (!a.length) return 0; const s=[...a].sort((x,y)=>x-y), m=Math.floor(s.length/2); return s.length%2 ? s[m] : (s[m-1]+s[m])/2; }
+function esc(t) { const d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+function showToast(msg) {
+    const t = document.createElement('div'); t.className='toast success'; t.textContent=msg;
+    document.body.appendChild(t); setTimeout(()=>t.remove(), 4000);
+}
+
+// =============== Model Management ===============
+function addModel() {
+    const brand = document.getElementById('addBrand').value;
+    const cat = document.getElementById('addCat').value;
+    const label = document.getElementById('addLabel').value.trim();
+    const keyword = document.getElementById('addKeyword').value.trim();
+    if (!label || !keyword) { alert('表示名とキーワードを入力してください'); return; }
+    // 重複チェック
+    if (activeKeywords.some(k => k.keyword === keyword)) { alert('同じキーワードが既に存在します'); return; }
+    activeKeywords.push({ brand, cat, keyword, label });
+    saveKeywords();
+    renderChips();
+    renderModelList();
+    document.getElementById('addLabel').value = '';
+    document.getElementById('addKeyword').value = '';
+    showToast(`✅ ${label} を追加しました`);
+}
+
+function deleteModel(idx) {
+    const kw = activeKeywords[idx];
+    if (!confirm(`「${kw.label}」を削除しますか？`)) return;
+    activeKeywords.splice(idx, 1);
+    saveKeywords();
+    renderChips();
+    renderModelList();
+}
+
+function renderModelList() {
+    const el = document.getElementById('modelList');
+    const bn = { canon:'Canon', nikon:'Nikon', sony:'Sony', fujifilm:'Fujifilm', olympus:'Olympus', panasonic:'Panasonic', pentax:'Pentax' };
+    const cn = { dslr:'一眼レフ', mirrorless:'ミラーレス' };
+    const filtered = modelBrandFilter === 'all' ? activeKeywords : activeKeywords.filter(k => k.brand === modelBrandFilter);
+    document.getElementById('modelCount').textContent = `(${activeKeywords.length}件)`;
+    if (!filtered.length) { el.innerHTML = '<div class="empty-state"><div class="icon">📷</div><p>モデルがありません</p></div>'; return; }
+    el.innerHTML = filtered.map((k) => {
+        const realIdx = activeKeywords.indexOf(k);
+        return `<div class="model-item">
+            <span class="brand-dot brand-${k.brand}"></span>
+            <div><strong>${esc(k.label)}</strong> <span class="model-cat">${cn[k.cat]||k.cat}</span><br><span class="model-kw">${esc(k.keyword)}</span></div>
+            <span style="color:var(--text-dim);font-size:0.75rem;">${bn[k.brand]||k.brand}</span>
+            <button class="btn danger" onclick="deleteModel(${realIdx})">✕</button>
+        </div>`;
+    }).join('');
+}
+
+function filterModels(brand) {
+    modelBrandFilter = brand;
+    document.querySelectorAll('#modelBrandFilters .brand-filter').forEach(b => b.classList.toggle('active', b.dataset.brand === brand));
+    renderModelList();
+}
+
+function resetToDefaults() {
+    if (!confirm('デフォルトのモデルリストに戻しますか？\nカスタム追加したモデルは消えます。')) return;
+    activeKeywords = [...DEFAULT_KEYWORDS];
+    saveKeywords();
+    renderChips();
+    renderModelList();
+    showToast('🔄 デフォルトに戻しました');
+}
+
+function exportKeywords() {
+    const blob = new Blob([JSON.stringify({keywords:activeKeywords},null,2)],{type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'keywords.json'; a.click();
+}
+
+document.getElementById('importKeywordsFile').addEventListener('change', function(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+        try {
+            const data = JSON.parse(ev.target.result);
+            const kws = data.keywords || [];
+            if (!kws.length) { alert('キーワードが見つかりません'); return; }
+            activeKeywords = kws;
+            saveKeywords();
+            renderChips();
+            renderModelList();
+            showToast(`✅ ${kws.length}件インポートしました`);
+        } catch(e) { alert('JSONエラー'); }
+    };
+    r.readAsText(f);
+});
+
+// Auto-fill keyword from label
+document.getElementById('addLabel').addEventListener('input', function() {
+    const brand = document.getElementById('addBrand').value;
+    const label = this.value.trim();
+    const kwInput = document.getElementById('addKeyword');
+    if (!kwInput.dataset.manual) {
+        const brandNames = {canon:'Canon EOS',nikon:'Nikon',sony:'Sony',fujifilm:'Fujifilm',olympus:'Olympus',panasonic:'Panasonic Lumix',pentax:'Pentax'};
+        kwInput.value = label ? `${brandNames[brand]||brand} ${label} body Japan` : '';
+    }
+});
+document.getElementById('addKeyword').addEventListener('input', function() { this.dataset.manual = '1'; });
+document.getElementById('addBrand').addEventListener('change', function() { document.getElementById('addKeyword').dataset.manual = ''; document.getElementById('addLabel').dispatchEvent(new Event('input')); });
+</script>
+</body>
+</html>

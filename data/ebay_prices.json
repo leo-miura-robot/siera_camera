@@ -1,0 +1,101 @@
+{
+  "updated_at": "2026-03-15T03:24:26.407880",
+  "prices": [
+    {
+      "brand": "nikon",
+      "category": "dslr",
+      "keyword": "Nikon D750",
+      "avg_price_usd": 544.52,
+      "median_price_usd": 562.29,
+      "min_price_usd": 398.37,
+      "max_price_usd": 637.4,
+      "sample_count": 8,
+      "prices": [
+        398.37,
+        424.92,
+        531.17,
+        549.33,
+        575.24,
+        603.41,
+        636.34,
+        637.4
+      ],
+      "updated_at": "2026-03-13T18:14:12.040Z"
+    },
+    {
+      "brand": "sony",
+      "category": "mirrorless",
+      "keyword": "Sony A7 III",
+      "avg_price_usd": 965.81,
+      "median_price_usd": 956.09,
+      "min_price_usd": 807.37,
+      "max_price_usd": 1062.32,
+      "sample_count": 7,
+      "prices": [
+        807.37,
+        945.48,
+        955.04,
+        956.09,
+        1009.21,
+        1025.15,
+        1062.32
+      ],
+      "updated_at": "2026-03-13T18:15:53.320Z"
+    },
+    {
+      "brand": "fujifilm",
+      "category": "dslr",
+      "keyword": "x-e2",
+      "avg_price_usd": 425.71,
+      "median_price_usd": 425.95,
+      "min_price_usd": 372.69,
+      "max_price_usd": 477.34,
+      "sample_count": 5,
+      "prices": [
+        372.69,
+        399.99,
+        425.95,
+        452.56,
+        477.34
+      ],
+      "updated_at": "2026-03-14T17:13:43.729Z"
+    },
+    {
+      "brand": "fujifilm",
+      "category": "dslr",
+      "keyword": "X-E2",
+      "avg_price_usd": 425.71,
+      "median_price_usd": 425.95,
+      "min_price_usd": 372.69,
+      "max_price_usd": 477.34,
+      "sample_count": 5,
+      "prices": [
+        372.69,
+        399.99,
+        425.95,
+        452.56,
+        477.34
+      ],
+      "updated_at": "2026-03-14T17:14:20.257Z"
+    },
+    {
+      "brand": "canon",
+      "category": "dslr",
+      "keyword": "5D II",
+      "avg_price_usd": 227.2,
+      "median_price_usd": 224.24,
+      "min_price_usd": 195.96,
+      "max_price_usd": 255.56,
+      "sample_count": 6,
+      "prices": [
+        195.96,
+        219.36,
+        220.87,
+        227.61,
+        243.85,
+        255.56
+      ],
+      "updated_at": "2026-03-14T18:24:26.405Z"
+    }
+  ]
+}

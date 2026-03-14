@@ -1,0 +1,425 @@
+{
+  "updated_at": "2026-03-15T02:41:17.443511",
+  "keywords": [
+    {
+      "brand": "canon",
+      "cat": "dslr",
+      "keyword": "Canon EOS 5D Mark IV body Japan",
+      "label": "5D IV"
+    },
+    {
+      "brand": "canon",
+      "cat": "dslr",
+      "keyword": "Canon EOS 5D Mark III body Japan",
+      "label": "5D III"
+    },
+    {
+      "brand": "canon",
+      "cat": "dslr",
+      "keyword": "Canon EOS 5D Mark II body Japan",
+      "label": "5D II"
+    },
+    {
+      "brand": "canon",
+      "cat": "dslr",
+      "keyword": "Canon EOS 6D Mark II body Japan",
+      "label": "6D II"
+    },
+    {
+      "brand": "canon",
+      "cat": "dslr",
+      "keyword": "Canon EOS 6D body Japan",
+      "label": "6D"
+    },
+    {
+      "brand": "canon",
+      "cat": "dslr",
+      "keyword": "Canon EOS 7D Mark II body Japan",
+      "label": "7D II"
+    },
+    {
+      "brand": "canon",
+      "cat": "dslr",
+      "keyword": "Canon EOS 90D body Japan",
+      "label": "90D"
+    },
+    {
+      "brand": "canon",
+      "cat": "dslr",
+      "keyword": "Canon EOS 80D body Japan",
+      "label": "80D"
+    },
+    {
+      "brand": "canon",
+      "cat": "mirrorless",
+      "keyword": "Canon EOS R3 body Japan",
+      "label": "R3"
+    },
+    {
+      "brand": "canon",
+      "cat": "mirrorless",
+      "keyword": "Canon EOS R5 body Japan",
+      "label": "R5"
+    },
+    {
+      "brand": "canon",
+      "cat": "mirrorless",
+      "keyword": "Canon EOS R5 Mark II body Japan",
+      "label": "R5 II"
+    },
+    {
+      "brand": "canon",
+      "cat": "mirrorless",
+      "keyword": "Canon EOS R6 body Japan",
+      "label": "R6"
+    },
+    {
+      "brand": "canon",
+      "cat": "mirrorless",
+      "keyword": "Canon EOS R6 Mark II body Japan",
+      "label": "R6 II"
+    },
+    {
+      "brand": "canon",
+      "cat": "mirrorless",
+      "keyword": "Canon EOS R7 body Japan",
+      "label": "R7"
+    },
+    {
+      "brand": "canon",
+      "cat": "mirrorless",
+      "keyword": "Canon EOS R8 body Japan",
+      "label": "R8"
+    },
+    {
+      "brand": "canon",
+      "cat": "mirrorless",
+      "keyword": "Canon EOS R10 body Japan",
+      "label": "R10"
+    },
+    {
+      "brand": "canon",
+      "cat": "mirrorless",
+      "keyword": "Canon EOS R body Japan",
+      "label": "R"
+    },
+    {
+      "brand": "canon",
+      "cat": "mirrorless",
+      "keyword": "Canon EOS RP body Japan",
+      "label": "RP"
+    },
+    {
+      "brand": "nikon",
+      "cat": "dslr",
+      "keyword": "Nikon D6 body Japan",
+      "label": "D6"
+    },
+    {
+      "brand": "nikon",
+      "cat": "dslr",
+      "keyword": "Nikon D5 body Japan",
+      "label": "D5"
+    },
+    {
+      "brand": "nikon",
+      "cat": "dslr",
+      "keyword": "Nikon D850 body Japan",
+      "label": "D850"
+    },
+    {
+      "brand": "nikon",
+      "cat": "dslr",
+      "keyword": "Nikon D810 body Japan",
+      "label": "D810"
+    },
+    {
+      "brand": "nikon",
+      "cat": "dslr",
+      "keyword": "Nikon D780 body Japan",
+      "label": "D780"
+    },
+    {
+      "brand": "nikon",
+      "cat": "dslr",
+      "keyword": "Nikon D750 body Japan",
+      "label": "D750"
+    },
+    {
+      "brand": "nikon",
+      "cat": "dslr",
+      "keyword": "Nikon D610 body Japan",
+      "label": "D610"
+    },
+    {
+      "brand": "nikon",
+      "cat": "dslr",
+      "keyword": "Nikon D500 body Japan",
+      "label": "D500"
+    },
+    {
+      "brand": "nikon",
+      "cat": "dslr",
+      "keyword": "Nikon D7500 body Japan",
+      "label": "D7500"
+    },
+    {
+      "brand": "nikon",
+      "cat": "dslr",
+      "keyword": "Nikon D7200 body Japan",
+      "label": "D7200"
+    },
+    {
+      "brand": "nikon",
+      "cat": "mirrorless",
+      "keyword": "Nikon Z9 body Japan",
+      "label": "Z9"
+    },
+    {
+      "brand": "nikon",
+      "cat": "mirrorless",
+      "keyword": "Nikon Z8 body Japan",
+      "label": "Z8"
+    },
+    {
+      "brand": "nikon",
+      "cat": "mirrorless",
+      "keyword": "Nikon Z7 II body Japan",
+      "label": "Z7 II"
+    },
+    {
+      "brand": "nikon",
+      "cat": "mirrorless",
+      "keyword": "Nikon Z7 body Japan",
+      "label": "Z7"
+    },
+    {
+      "brand": "nikon",
+      "cat": "mirrorless",
+      "keyword": "Nikon Z6 III body Japan",
+      "label": "Z6 III"
+    },
+    {
+      "brand": "nikon",
+      "cat": "mirrorless",
+      "keyword": "Nikon Z6 II body Japan",
+      "label": "Z6 II"
+    },
+    {
+      "brand": "nikon",
+      "cat": "mirrorless",
+      "keyword": "Nikon Z6 body Japan",
+      "label": "Z6"
+    },
+    {
+      "brand": "nikon",
+      "cat": "mirrorless",
+      "keyword": "Nikon Z5 body Japan",
+      "label": "Z5"
+    },
+    {
+      "brand": "nikon",
+      "cat": "mirrorless",
+      "keyword": "Nikon Zf body Japan",
+      "label": "Zf"
+    },
+    {
+      "brand": "nikon",
+      "cat": "mirrorless",
+      "keyword": "Nikon Z50 body Japan",
+      "label": "Z50"
+    },
+    {
+      "brand": "nikon",
+      "cat": "mirrorless",
+      "keyword": "Nikon Zfc body Japan",
+      "label": "Zfc"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A1 body Japan",
+      "label": "A1"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A9 III body Japan",
+      "label": "A9 III"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A9 II body Japan",
+      "label": "A9 II"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A7R V body Japan",
+      "label": "A7R V"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A7R IV body Japan",
+      "label": "A7R IV"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A7R III body Japan",
+      "label": "A7R III"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A7 IV body Japan",
+      "label": "A7 IV"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A7 III body Japan",
+      "label": "A7 III"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A7C II body Japan",
+      "label": "A7C II"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A7C body Japan",
+      "label": "A7C"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A7S III body Japan",
+      "label": "A7S III"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A6700 body Japan",
+      "label": "A6700"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A6600 body Japan",
+      "label": "A6600"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A6400 body Japan",
+      "label": "A6400"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony A6100 body Japan",
+      "label": "A6100"
+    },
+    {
+      "brand": "sony",
+      "cat": "mirrorless",
+      "keyword": "Sony ZV-E10 body Japan",
+      "label": "ZV-E10"
+    },
+    {
+      "brand": "fujifilm",
+      "cat": "mirrorless",
+      "keyword": "Fujifilm X-H2S body Japan",
+      "label": "X-H2S"
+    },
+    {
+      "brand": "fujifilm",
+      "cat": "mirrorless",
+      "keyword": "Fujifilm X-H2 body Japan",
+      "label": "X-H2"
+    },
+    {
+      "brand": "fujifilm",
+      "cat": "mirrorless",
+      "keyword": "Fujifilm X-T5 body Japan",
+      "label": "X-T5"
+    },
+    {
+      "brand": "fujifilm",
+      "cat": "mirrorless",
+      "keyword": "Fujifilm X-T4 body Japan",
+      "label": "X-T4"
+    },
+    {
+      "brand": "fujifilm",
+      "cat": "mirrorless",
+      "keyword": "Fujifilm X-T3 body Japan",
+      "label": "X-T3"
+    },
+    {
+      "brand": "fujifilm",
+      "cat": "mirrorless",
+      "keyword": "Fujifilm X-T30 II body Japan",
+      "label": "X-T30 II"
+    },
+    {
+      "brand": "fujifilm",
+      "cat": "mirrorless",
+      "keyword": "Fujifilm X-T30 body Japan",
+      "label": "X-T30"
+    },
+    {
+      "brand": "fujifilm",
+      "cat": "mirrorless",
+      "keyword": "Fujifilm X-S20 body Japan",
+      "label": "X-S20"
+    },
+    {
+      "brand": "fujifilm",
+      "cat": "mirrorless",
+      "keyword": "Fujifilm X-S10 body Japan",
+      "label": "X-S10"
+    },
+    {
+      "brand": "fujifilm",
+      "cat": "mirrorless",
+      "keyword": "Fujifilm X-Pro3 body Japan",
+      "label": "X-Pro3"
+    },
+    {
+      "brand": "fujifilm",
+      "cat": "mirrorless",
+      "keyword": "Fujifilm X-E4 body Japan",
+      "label": "X-E4"
+    },
+    {
+      "brand": "fujifilm",
+      "cat": "mirrorless",
+      "keyword": "Fujifilm GFX 50S II body Japan",
+      "label": "GFX 50S II"
+    },
+    {
+      "brand": "fujifilm",
+      "cat": "mirrorless",
+      "keyword": "Fujifilm GFX 100S body Japan",
+      "label": "GFX 100S"
+    },
+    {
+      "brand": "fujifilm",
+      "cat": "dslr",
+      "keyword": "X-E2",
+      "label": "X-E2"
+    },
+    {
+      "brand": "nikon",
+      "cat": "dslr",
+      "keyword": "Nikon D700 body Japan",
+      "label": "D700"
+    }
+  ]
+}
